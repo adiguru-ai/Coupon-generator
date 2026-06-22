@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/* Enable class-based manual dark mode toggling in Tailwind v4 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --primary: #4f46e5; /* Premium Indigo */
+  --primary-hover: #4338ca;
+  --accent: #db2777; /* Rose */
+  --border: #e2e8f0;
+  --ring: rgba(79, 70, 229, 0.15);
+}
+
+.dark {
+  --background: #090d16;
+  --foreground: #f8fafc;
+  --card: #0f172a;
+  --card-foreground: #f8fafc;
+  --primary: #6366f1;
+  --primary-hover: #4f46e5;
+  --accent: #f472b6;
+  --border: #1e293b;
+  --ring: rgba(99, 102, 241, 0.2);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif;
+  transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  min-height: 100vh;
+}
+
+/* Premium card animations */
+.premium-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+.premium-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px -10px rgba(99, 102, 241, 0.15);
+  border-color: var(--primary);
+}
+
+.dark .premium-card:hover {
+  box-shadow: 0 16px 32px -10px rgba(99, 102, 241, 0.3);
+}
+
+/* Digital voucher ticket effect */
+.ticket-wrapper {
+  background: radial-gradient(circle at left, transparent 12px, var(--card) 12px),
+              radial-gradient(circle at right, transparent 12px, var(--card) 12px);
+  background-size: 50% 100%;
+  background-position: left, right;
+  background-repeat: no-repeat;
+}
+
+/* Custom glowing indicators */
+.glow-badge {
+  box-shadow: 0 0 12px var(--accent);
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}

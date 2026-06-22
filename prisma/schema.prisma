@@ -1,0 +1,117 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String    @id @default(uuid())
+  name          String
+  email         String    @unique
+  passwordHash  String
+  role          String    @default("CUSTOMER") // CUSTOMER, MERCHANT, ADMIN
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  businesses    Business[] // A merchant user can own businesses
+  purchases     Purchase[] // A customer user has purchases
+  vouchers      Voucher[]  // A customer has active/redeemed vouchers
+  logs          RedemptionLog[] // Tracking who redeemed which voucher
+}
+
+model Business {
+  id          String   @id @default(uuid())
+  name        String
+  description String
+  address     String
+  phone       String
+  category    String   // RESTAURANT, SALON, GYM, SPA, GAMING, RETAIL, OTHER
+  logoUrl     String?
+  status      String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  offers      Offer[]
+  vouchers    Voucher[]       @relation("RedeemedAtBusiness")
+  logs        RedemptionLog[]
+}
+
+model Offer {
+  id              String   @id @default(uuid())
+  title           String
+  description     String
+  originalPrice   Float
+  discountedPrice Float
+  savingsAmount   Float    // Pre-calculated originalPrice - discountedPrice
+  imageUrl        String?
+  category        String
+  active          Boolean  @default(true)
+  terms           String   // Multi-line guidelines / fine print
+  expirationDate  DateTime
+  businessId      String
+  business        Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  purchases       Purchase[]
+  vouchers        Voucher[]
+}
+
+model Purchase {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  offerId       String
+  offer         Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  amount        Float
+  quantity      Int      @default(1)
+  status        String   @default("SUCCESS") // PENDING, SUCCESS, FAILED
+  paymentMethod String   @default("MOCK_CARD")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  vouchers      Voucher[]
+}
+
+model Voucher {
+  id                  String         @id @default(uuid())
+  code                String         @unique // Unique code encoded in the QR code
+  purchaseId          String
+  purchase            Purchase       @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  userId              String
+  user                User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  offerId             String
+  offer               Offer          @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  expirationDate      DateTime
+  status              String         @default("ACTIVE") // ACTIVE, REDEEMED, EXPIRED
+  redeemedAt          DateTime?
+  redeemedByBusinessId String?
+  redeemedByBusiness  Business?      @relation("RedeemedAtBusiness", fields: [redeemedByBusinessId], references: [id])
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  // Relations
+  logs                RedemptionLog[]
+}
+
+model RedemptionLog {
+  id                  String    @id @default(uuid())
+  voucherId           String
+  voucher             Voucher   @relation(fields: [voucherId], references: [id], onDelete: Cascade)
+  businessId          String
+  business            Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  redeemedByUserId    String
+  redeemedByUser      User      @relation(fields: [redeemedByUserId], references: [id], onDelete: Cascade)
+  scannedAt           DateTime  @default(now())
+  status              String    // SUCCESS, FAILURE
+  details             String?   // Audit details (e.g., error messages if validation failed)
+}
